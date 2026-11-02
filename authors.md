@@ -32,7 +32,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/atorus-research/xportr/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/atorus-research/xportr/blob/v0.6.1/DESCRIPTION)
 
 Miller E, Straub B, Zhu Z, Brockmann E, Viyash V, Verissimo A, Shapcott
 S, Piraux C, Zhang K, Chan A, Mascary S, Kim S (2026). *xportr:
