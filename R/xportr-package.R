@@ -109,7 +109,7 @@
 #' @importFrom haven write_xpt read_xpt
 #' @importFrom rlang abort warn inform with_options local_options .data := sym
 #'   %||%
-#' @importFrom dplyr left_join bind_cols filter select rename rename_with n
+#' @importFrom dplyr left_join bind_cols filter pull select rename rename_with n
 #'   everything arrange group_by summarize mutate ungroup case_when distinct
 #'   tribble if_else across as_tibble bind_rows all_of any_of where
 #' @importFrom glue glue glue_collapse

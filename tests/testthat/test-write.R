@@ -60,11 +60,13 @@ test_that("xportr_write Test 4: expect error when invalid multibyte string is pa
     xportr_write(
       data_to_save(),
       withr::local_file("xyz.xpt"),
+      domain = "data_to_save",
       metadata = data.frame(
         dataset = "data_to_save",
         label = "Lorizzle ipsizzle dolizzl\xe7 pizzle"
       )
-    )
+    ),
+    "invalid multibyte string"
   )
 })
 
