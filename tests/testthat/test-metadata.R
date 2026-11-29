@@ -859,3 +859,103 @@ test_that("metadata Test 34: results match traditional results", {
     read_xpt_no_meta(trad_path)
   )
 })
+
+# `xportr_metadata()` attribute persistence (#224) ----
+## Test 35: `xportr_metadata()` keeps metadata when only domain is updated ----
+test_that("metadata Test 35: keeps existing metadata when only domain is updated", {
+  adsl <- minimal_table(30)
+  metadata <- minimal_metadata(
+    dataset = TRUE, length = TRUE, label = TRUE, type = TRUE, format = TRUE,
+    order = TRUE
+  )
+
+  result <- adsl |>
+    xportr_metadata(metadata) |>
+    xportr_metadata(domain = "adsl")
+
+  expect_identical(attr(result, "_xportr.df_metadata_"), metadata)
+  expect_identical(attr(result, "_xportr.df_arg_"), "adsl")
+})
+
+## Test 36: `xportr_metadata()` keeps verbose when it is not supplied ----
+test_that("metadata Test 36: keeps existing verbose when it is not supplied", {
+  adsl <- minimal_table(30)
+  metadata <- minimal_metadata(
+    dataset = TRUE, length = TRUE, label = TRUE, type = TRUE, format = TRUE,
+    order = TRUE
+  )
+
+  result <- adsl |>
+    xportr_metadata(metadata, verbose = "none") |>
+    xportr_metadata(domain = "adsl")
+
+  expect_identical(attr(result, "_xportr.df_verbose_"), "none")
+})
+
+## Test 37: downstream functions work after a domain-only `xportr_metadata()` call ----
+test_that("metadata Test 37: downstream functions use metadata set in an earlier call", {
+  adsl <- minimal_table(30)
+  metadata <- minimal_metadata(
+    dataset = TRUE, length = TRUE, label = TRUE, type = TRUE, format = TRUE,
+    order = TRUE
+  )
+
+  expected <- suppressMessages(
+    adsl |>
+      xportr_metadata(metadata, "adsl", verbose = "none") |>
+      xportr_type() |>
+      xportr_length() |>
+      xportr_label() |>
+      xportr_order() |>
+      xportr_format()
+  )
+
+  result <- suppressMessages(
+    adsl |>
+      xportr_metadata(metadata, verbose = "none") |>
+      xportr_metadata(domain = "adsl") |>
+      xportr_type() |>
+      xportr_length() |>
+      xportr_label() |>
+      xportr_order() |>
+      xportr_format()
+  )
+
+  expect_identical(result, expected)
+})
+
+## Test 38: `xportr_metadata()` can update only verbose on a prepared dataset ----
+test_that("metadata Test 38: can update only verbose when metadata and domain are already set", {
+  adsl <- minimal_table(30)
+  metadata <- minimal_metadata(
+    dataset = TRUE, length = TRUE, label = TRUE, type = TRUE, format = TRUE,
+    order = TRUE
+  )
+
+  prepared <- xportr_metadata(adsl, metadata, "adsl", verbose = "none")
+
+  result <- xportr_metadata(prepared, verbose = "warn")
+
+  expect_identical(attr(result, "_xportr.df_verbose_"), "warn")
+  expect_identical(attr(result, "_xportr.df_metadata_"), metadata)
+  expect_identical(attr(result, "_xportr.df_arg_"), "adsl")
+})
+
+## Test 39: explicitly supplied arguments still override existing attributes ----
+test_that("metadata Test 39: explicitly supplied arguments override existing attributes", {
+  adsl <- minimal_table(30)
+  metadata <- minimal_metadata(
+    dataset = TRUE, length = TRUE, label = TRUE, type = TRUE, format = TRUE,
+    order = TRUE
+  )
+  metadata2 <- metadata
+  metadata2$label <- toupper(metadata2$label)
+
+  result <- adsl |>
+    xportr_metadata(metadata, "adsl", verbose = "none") |>
+    xportr_metadata(metadata2, "adsl2", verbose = "warn")
+
+  expect_identical(attr(result, "_xportr.df_metadata_"), metadata2)
+  expect_identical(attr(result, "_xportr.df_arg_"), "adsl2")
+  expect_identical(attr(result, "_xportr.df_verbose_"), "warn")
+})
