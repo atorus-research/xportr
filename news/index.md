@@ -1,5 +1,12 @@
 # Changelog
 
+## xportr 0.6.1
+
+CRAN release: 2026-10-30
+
+- Updates to resolve upcomming revdep issues with
+  haven.([\#378](https://github.com/atorus-research/xportr/issues/378))
+
 ## xportr 0.6.0
 
 CRAN release: 2026-09-01
