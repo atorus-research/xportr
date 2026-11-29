@@ -1,6 +1,6 @@
-## xportr 0.6.0 - Submission 2
+## xportr 0.6.1
 
-Old URL in README removed, R Depends updated to 4.1
+Update to resolve revdep issues with Haven and update maintainer address.
 
 No Errors, Warnings or Notes
 

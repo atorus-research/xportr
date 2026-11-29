@@ -1,8 +1,8 @@
 Package: xportr
 Title: Utilities to Output CDISC SDTM/ADaM XPT Files
-Version: 0.6.0
+Version: 0.6.1
 Authors@R: c(
-    person("Eli", "Miller", , "Eli.Miller@AtorusResearch.com", role = c("aut", "cre"),
+    person("Eli", "Miller", , "elimillera@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0002-2127-9456")),
     person("Ben", "Straub", role = "aut"),
     person("Zelos", "Zhu", role = "aut"),

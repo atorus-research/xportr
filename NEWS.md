@@ -1,3 +1,7 @@
+# xportr 0.6.1
+
+* Updates to resolve upcomming revdep issues with haven.(#378) 
+
 # xportr 0.6.0
 
 ## New Features
