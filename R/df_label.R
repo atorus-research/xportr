@@ -61,11 +61,22 @@ xportr_df_label <- function(.df,
 
   if (inherits(metadata, "Metacore")) metadata <- metadata$ds_spec
 
+  if (is.null(domain)) {
+    abort(c(
+      "`domain` must be supplied to assign a dataset label.",
+      i = "Pass `domain` directly or set it with `xportr_metadata()`."
+    ))
+  }
+
   label <- metadata |>
     filter(!!sym(domain_name) == .env$domain) |>
-    select(!!sym(label_name)) |>
-    # If a dataframe is used this will also be a dataframe, change to character.
-    as.character()
+    pull(!!sym(label_name))
+
+  if (length(label) != 1) {
+    abort(df_label_match_msg(label, domain, metadata[[domain_name]], domain_name))
+  }
+
+  label <- as.character(label)
 
   if (!test_string(label, max.chars = 40)) {
     abort("Length of dataset label must be 40 characters or less.")
@@ -78,4 +89,35 @@ xportr_df_label <- function(.df,
   attr(.df, "label") <- label
 
   .df
+}
+
+#' Build error message for a domain that does not match exactly one row
+#'
+#' @param label Vector of labels matched for `domain`.
+#' @param domain Domain supplied by the user.
+#' @param domains All values of the domain column in the metadata.
+#' @param domain_name Name of the domain column in the metadata.
+#'
+#' @return A character vector suitable for `rlang::abort()`.
+#' @noRd
+df_label_match_msg <- function(label, domain, domains, domain_name) {
+  if (length(label) == 0) {
+    msg <- c(
+      glue("Domain '{domain}' was not found in the '{domain_name}' column of the dataset metadata."),
+      i = "Domain matching is case-sensitive."
+    )
+    near <- unique(domains[!is.na(domains) & toupper(domains) == toupper(domain)])
+    if (length(near) > 0) {
+      msg <- c(msg, i = glue("Did you mean '{near[[1]]}'?"))
+    }
+    return(msg)
+  }
+
+  c(
+    glue(
+      "Domain '{domain}' matched {length(label)} rows in the '{domain_name}' ",
+      "column of the dataset metadata; expected exactly 1."
+    ),
+    i = "Remove duplicate rows so each domain has a single dataset label."
+  )
 }
