@@ -40,16 +40,19 @@ xportr_metadata <- function(.df,
                             metadata = NULL,
                             domain = NULL,
                             verbose = NULL) {
-  if (is.null(metadata) && is.null(domain)) {
-    stop("Assertion failed on `metadata` and `domain`: Must provide either `metadata` or `domain` argument")
-  }
-
   ## Common section to detect default arguments
 
   domain <- domain %||% attr(.df, "_xportr.df_arg_")
   if (!is.null(domain)) attr(.df, "_xportr.df_arg_") <- domain
 
+  metadata <- metadata %||% attr(.df, "_xportr.df_metadata_")
+  verbose <- verbose %||% attr(.df, "_xportr.df_verbose_")
+
   ## End of common section
+
+  if (is.null(metadata) && is.null(domain)) {
+    stop("Assertion failed on `metadata` and `domain`: Must provide either `metadata` or `domain` argument")
+  }
 
   assert_data_frame(.df)
   assert_metadata(metadata, include_fun_message = FALSE, null.ok = TRUE)

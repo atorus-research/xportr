@@ -1,3 +1,8 @@
+# xportr (development version)
+
+## Bug Fixes
+* `xportr_metadata()` no longer drops previously set `metadata` or `verbose` attributes when called again without those arguments, and can now be called with only `verbose` on a dataset that already has metadata or a domain set. (#224)
+
 # xportr 0.6.1
 
 * Updates to resolve upcomming revdep issues with haven.(#378) 
