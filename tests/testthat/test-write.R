@@ -334,3 +334,40 @@ test_that("xportr_write Test 16: `split_by` attribute is used to split the data"
     1
   )
 })
+## Test 17: haven 2.6 meta updates do not effect xportr_write
+test_that("xportr_write Test 17: haven 2.6 meta updates do not effect xportr_write", {
+  tmpdir <- tempdir()
+  tmp <- file.path(tmpdir, "xyz.xpt")
+
+  on.exit(unlink(tmpdir))
+
+  spec <- data.frame(
+    dataset = "ADSL",
+    variable = c("E", "B", "X"),
+    length = c(10,20,10),
+    format = c(NA, "3.", NA)
+  )
+
+  data  <- data_to_save()
+
+  data |>
+    xportr_length(spec, domain = "ADSL") |>
+    xportr_format(spec, domain = "ADSL") |>
+    xportr_write(path = tmp)
+
+  read_data <- read_xpt(tmp)
+  expect_equal(c(
+    meta(read_data$E)@width,
+    meta(read_data$B)@width,
+    meta(read_data$X)@width
+  ), c(10, 20, 10))
+
+  expect_equal(
+    c(
+      meta(read_data$E)@format,
+      meta(read_data$B)@format,
+      meta(read_data$X)@format
+    ),
+    c(NA, "3.", NA)
+  )
+})
