@@ -334,3 +334,83 @@ test_that("xportr_write Test 16: `split_by` attribute is used to split the data"
     1
   )
 })
+## Test 17: haven 2.6 meta updates do not effect xportr_write
+test_that("xportr_write Test 17: haven 2.6 meta updates do not effect xportr_write", {
+  skip_if_not_installed("haven", "2.6.0")
+
+  tmpdir <- tempdir()
+  input_path <- file.path(tmpdir, "dm.xpt")
+  output_path <- file.path(tmpdir, "adsl.xpt")
+
+  on.exit(unlink(tmpdir))
+
+  input <- data.frame(
+    USUBJID = c("01-701-1015", "01-701-1023"),
+    AGE = c(63.123456789, 64),
+    HEIGHT = c(170, 180)
+  )
+  attr(input$AGE, "format.sas") <- "3."
+  attr(input$HEIGHT, "format.sas") <- "5.1"
+  write_xpt(input, input_path, version = 5)
+
+  spec <- data.frame(
+    dataset = "ADSL",
+    variable = c("USUBJID", "AGE", "HEIGHT"),
+    length = c(20, 8, 8),
+    format = c(NA, "8.2", NA)
+  )
+
+  read_xpt(input_path) |>
+    xportr_length(spec, domain = "ADSL") |>
+    xportr_format(spec, domain = "ADSL") |>
+    xportr_write(path = output_path)
+
+  output <- read_xpt(output_path)
+
+  expect_equal(haven::meta(output$USUBJID)@width, 20)
+  expect_equal(haven::meta(output$AGE)@format, "8.2")
+  expect_null(haven::meta(output$HEIGHT)@format)
+  expect_equal(output$AGE, input$AGE, ignore_attr = TRUE)
+})
+
+## Test 18: warns when formats from the input file are dropped ----
+test_that("xportr_write Test 18: warns when formats from the input file are dropped", {
+  skip_if_not_installed("haven", "2.6.0")
+  skip_if_not_installed("withr")
+  tmpdir <- withr::local_tempdir()
+  input_path <- file.path(tmpdir, "dm.xpt")
+  output_path <- file.path(tmpdir, "adsl.xpt")
+
+  input <- data.frame(
+    USUBJID = c("01-701-1015", "01-701-1023"),
+    AGE = c(63, 64),
+    HEIGHT = c(170, 180)
+  )
+  attr(input$AGE, "format.sas") <- "3."
+  attr(input$HEIGHT, "format.sas") <- "5.1"
+  write_xpt(input, input_path, version = 5)
+  data <- read_xpt(input_path)
+
+  # Only variables that have a format in the input file are listed
+  expect_warning(
+    xportr_write(data, path = output_path),
+    "Affected variables: `AGE` and `HEIGHT`\\."
+  )
+  # The file is still written, without the formats, even with strict checks
+  expect_null(haven::meta(read_xpt(output_path)$AGE)@format)
+  expect_warning(
+    xportr_write(data, path = output_path, strict_checks = TRUE),
+    "Formats from the input file are not written"
+  )
+
+  # No warning after `xportr_format()`, even for variables without a format in
+  # the metadata
+  spec <- data.frame(dataset = "ADSL", variable = "AGE", format = "8.2")
+  data |>
+    xportr_format(spec, domain = "ADSL") |>
+    xportr_write(path = output_path) |>
+    expect_no_warning()
+
+  # No warning for data that wasn't read with haven
+  expect_no_warning(xportr_write(data.frame(AGE = c(63, 64)), path = output_path))
+})
