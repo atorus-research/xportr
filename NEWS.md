@@ -1,3 +1,9 @@
+# xportr 0.6.2
+
+## Bug Fixes
+
+* Fixed `xportr_write()` ignoring the lengths and formats set by `xportr_length()` and `xportr_format()` when the data was read with haven 2.6.0 or later. `xportr_write()` will now warn users if formats or lengths are being set during write. (#381, thanks to @nanxstats)
+
 # xportr 0.6.1
 
 * Updates to resolve upcomming revdep issues with haven.(#378) 

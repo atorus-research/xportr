@@ -102,6 +102,14 @@ xportr_write <- function(.df,
   }
 
   data <- as.data.frame(.df)
+  warn_dropped_formats(data)
+  # Added to remove haven meta attribute, per #381.
+  # Thanks to @nanxstats
+  attr(data, "haven_meta") <- NULL
+  data[] <- lapply(data, function(x) {
+    attr(x, "haven_meta") <- NULL
+    x
+  })
 
   tryCatch(
     {
@@ -138,6 +146,31 @@ xportr_write <- function(.df,
   )
 
   invisible(data)
+}
+
+#' Warn about input file formats that will not be written
+#'
+#' `xportr_format()` sets `format.sas` on every column, so a column that has a
+#' haven format but no `format.sas` did not go through it.
+#'
+#' @param data A data frame, before `haven_meta` is removed
+#'
+#' @noRd
+warn_dropped_formats <- function(data) {
+  dropped <- vapply(data, function(x) {
+    meta <- attr(x, "haven_meta", exact = TRUE)
+    inherits(meta, "haven::meta_var_sas") &&
+      !is.null(attr(meta, "format", exact = TRUE)) &&
+      is.null(attr(x, "format.sas", exact = TRUE))
+  }, logical(1))
+
+  if (any(dropped)) {
+    warn(c(
+      "Formats from the input file are not written by `xportr_write()`.",
+      "x" = glue("Affected variables: {encode_vars(names(data)[dropped])}."),
+      "i" = "Use `xportr_format()` to set formats from your metadata."
+    ))
+  }
 }
 
 #' Figure out path for split data.
